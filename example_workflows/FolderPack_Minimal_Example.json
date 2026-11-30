@@ -1,0 +1,831 @@
+{
+  "id": "1f51ea6c-1e0e-4e29-afb0-73e02f516934",
+  "revision": 0,
+  "last_node_id": 6,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        760,
+        300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "FolderPack minimal example\n\nPick ONE lane. The image lane is enabled; the text lane is bypassed.\nSet the loader folder, Queue once, and the saver marks that file done.\nQueue again for the next file. Replace the direct loader-to-saver link\nwith your own graph between them.\n\nStatus / Reset below is bypassed. Enable it alone with status_only to\ninspect progress, or a clear_* action to reprocess a folder.\nAlways wire filename_no_ext, claim_id, and ledger_path loader -> saver."
+      ],
+      "widgets_values_named": {
+        "text": "FolderPack minimal example\n\nPick ONE lane. The image lane is enabled; the text lane is bypassed.\nSet the loader folder, Queue once, and the saver marks that file done.\nQueue again for the next file. Replace the direct loader-to-saver link\nwith your own graph between them.\n\nStatus / Reset below is bypassed. Enable it alone with status_only to\ninspect progress, or a clear_* action to reprocess a folder.\nAlways wire filename_no_ext, claim_id, and ledger_path loader -> saver."
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "FolderQueueLoadImage",
+      "pos": [
+        40,
+        400
+      ],
+      "size": [
+        352.5818237304687,
+        450
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "folder",
+          "name": "folder",
+          "type": "STRING",
+          "widget": {
+            "name": "folder"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sort",
+          "name": "sort",
+          "type": "COMBO",
+          "widget": {
+            "name": "sort"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "include_subfolders",
+          "name": "include_subfolders",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "include_subfolders"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ledger_location",
+          "name": "ledger_location",
+          "type": "COMBO",
+          "widget": {
+            "name": "ledger_location"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "on_exhausted",
+          "name": "on_exhausted",
+          "type": "COMBO",
+          "widget": {
+            "name": "on_exhausted"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "keep_aspect_ratio",
+          "name": "keep_aspect_ratio",
+          "shape": 7,
+          "type": "COMBO",
+          "widget": {
+            "name": "keep_aspect_ratio"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "claim_timeout_minutes",
+          "name": "claim_timeout_minutes",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "claim_timeout_minutes"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        },
+        {
+          "localized_name": "filename",
+          "name": "filename",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "filename_no_ext",
+          "name": "filename_no_ext",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "file_path",
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "claim_id",
+          "name": "claim_id",
+          "type": "STRING",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "ledger_path",
+          "name": "ledger_path",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        },
+        {
+          "localized_name": "status",
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "index",
+          "name": "index",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "total",
+          "name": "total",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "remaining_after",
+          "name": "remaining_after",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FolderQueueLoadImage",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.2"
+        }
+      },
+      "widgets_values": [
+        "input",
+        "name_natural",
+        false,
+        "in_folder",
+        "stop_prompt",
+        0,
+        0,
+        "none",
+        240
+      ],
+      "widgets_values_named": {
+        "folder": "input",
+        "sort": "name_natural",
+        "include_subfolders": false,
+        "ledger_location": "in_folder",
+        "on_exhausted": "stop_prompt",
+        "width": 0,
+        "height": 0,
+        "keep_aspect_ratio": "none",
+        "claim_timeout_minutes": 240
+      }
+    },
+    {
+      "id": 3,
+      "type": "FolderQueueSaveImage",
+      "pos": [
+        470,
+        400
+      ],
+      "size": [
+        279.7181762695312,
+        118
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "filename",
+          "name": "filename",
+          "shape": 7,
+          "type": "STRING",
+          "link": 2
+        },
+        {
+          "localized_name": "claim_id",
+          "name": "claim_id",
+          "shape": 7,
+          "type": "STRING",
+          "link": 3
+        },
+        {
+          "localized_name": "ledger_path",
+          "name": "ledger_path",
+          "shape": 7,
+          "type": "STRING",
+          "link": 4
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "saved_path",
+          "name": "saved_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "status",
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FolderQueueSaveImage",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.2"
+        }
+      },
+      "widgets_values": [
+        "folderpack-minimal/image"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "folderpack-minimal/image"
+      }
+    },
+    {
+      "id": 4,
+      "type": "FolderQueueLoadText",
+      "pos": [
+        40,
+        980
+      ],
+      "size": [
+        391.9,
+        382
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 4,
+      "inputs": [
+        {
+          "localized_name": "folder",
+          "name": "folder",
+          "type": "STRING",
+          "widget": {
+            "name": "folder"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sort",
+          "name": "sort",
+          "type": "COMBO",
+          "widget": {
+            "name": "sort"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "include_subfolders",
+          "name": "include_subfolders",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "include_subfolders"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ledger_location",
+          "name": "ledger_location",
+          "type": "COMBO",
+          "widget": {
+            "name": "ledger_location"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "on_exhausted",
+          "name": "on_exhausted",
+          "type": "COMBO",
+          "widget": {
+            "name": "on_exhausted"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "extensions",
+          "name": "extensions",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "extensions"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "claim_timeout_minutes",
+          "name": "claim_timeout_minutes",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "claim_timeout_minutes"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            5
+          ]
+        },
+        {
+          "localized_name": "filename",
+          "name": "filename",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "filename_no_ext",
+          "name": "filename_no_ext",
+          "type": "STRING",
+          "links": [
+            6
+          ]
+        },
+        {
+          "localized_name": "file_path",
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "claim_id",
+          "name": "claim_id",
+          "type": "STRING",
+          "links": [
+            7
+          ]
+        },
+        {
+          "localized_name": "ledger_path",
+          "name": "ledger_path",
+          "type": "STRING",
+          "links": [
+            8
+          ]
+        },
+        {
+          "localized_name": "status",
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "index",
+          "name": "index",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "total",
+          "name": "total",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "remaining_after",
+          "name": "remaining_after",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FolderQueueLoadText",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.2"
+        }
+      },
+      "widgets_values": [
+        "input/prompts",
+        "name_natural",
+        false,
+        "in_folder",
+        "stop_prompt",
+        ".txt,.md",
+        240
+      ],
+      "widgets_values_named": {
+        "folder": "input/prompts",
+        "sort": "name_natural",
+        "include_subfolders": false,
+        "ledger_location": "in_folder",
+        "on_exhausted": "stop_prompt",
+        "extensions": ".txt,.md",
+        "claim_timeout_minutes": 240
+      }
+    },
+    {
+      "id": 5,
+      "type": "FolderQueueSaveText",
+      "pos": [
+        510,
+        980
+      ],
+      "size": [
+        270,
+        142
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 4,
+      "inputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "link": 5
+        },
+        {
+          "localized_name": "filename",
+          "name": "filename",
+          "shape": 7,
+          "type": "STRING",
+          "link": 6
+        },
+        {
+          "localized_name": "claim_id",
+          "name": "claim_id",
+          "shape": 7,
+          "type": "STRING",
+          "link": 7
+        },
+        {
+          "localized_name": "ledger_path",
+          "name": "ledger_path",
+          "shape": 7,
+          "type": "STRING",
+          "link": 8
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMBO",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "text",
+          "name": "text",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "saved_path",
+          "name": "saved_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "status",
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FolderQueueSaveText",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.2"
+        }
+      },
+      "widgets_values": [
+        "folderpack-minimal/text",
+        "txt"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "folderpack-minimal/text",
+        "format": "txt"
+      }
+    },
+    {
+      "id": 6,
+      "type": "FolderQueueStatus",
+      "pos": [
+        40,
+        1500
+      ],
+      "size": [
+        284.4681762695312,
+        154
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 4,
+      "inputs": [
+        {
+          "localized_name": "folder",
+          "name": "folder",
+          "type": "STRING",
+          "widget": {
+            "name": "folder"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sort",
+          "name": "sort",
+          "type": "COMBO",
+          "widget": {
+            "name": "sort"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "include_subfolders",
+          "name": "include_subfolders",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "include_subfolders"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ledger_location",
+          "name": "ledger_location",
+          "type": "COMBO",
+          "widget": {
+            "name": "ledger_location"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "action",
+          "name": "action",
+          "type": "COMBO",
+          "widget": {
+            "name": "action"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "extensions",
+          "name": "extensions",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "extensions"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "report",
+          "name": "report",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FolderQueueStatus",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.5.2"
+        }
+      },
+      "widgets_values": [
+        "input",
+        "name_natural",
+        false,
+        "in_folder",
+        "status_only",
+        ""
+      ],
+      "widgets_values_named": {
+        "folder": "input",
+        "sort": "name_natural",
+        "include_subfolders": false,
+        "ledger_location": "in_folder",
+        "action": "status_only",
+        "extensions": ""
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      3,
+      3,
+      1,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      5,
+      3,
+      2,
+      "STRING"
+    ],
+    [
+      4,
+      2,
+      6,
+      3,
+      3,
+      "STRING"
+    ],
+    [
+      5,
+      4,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      4,
+      2,
+      5,
+      1,
+      "STRING"
+    ],
+    [
+      7,
+      4,
+      4,
+      5,
+      2,
+      "STRING"
+    ],
+    [
+      8,
+      4,
+      5,
+      5,
+      3,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Image lane (enabled)",
+      "bounding": [
+        20,
+        370,
+        760,
+        540
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Text prompt lane (bypassed)",
+      "bounding": [
+        20,
+        950,
+        800,
+        470
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Status / Reset (bypassed)",
+      "bounding": [
+        20,
+        1470,
+        360,
+        240
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "definitions": {
+    "subgraphs": []
+  },
+  "config": {},
+  "extra": {
+    "ue_links": [],
+    "ds": {
+      "scale": 0.8,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

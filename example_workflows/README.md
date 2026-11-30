@@ -1,4 +1,10 @@
-# FolderPack workflow example
+# FolderPack workflow examples
+
+Start with [`FolderPack_Minimal_Example.json`](FolderPack_Minimal_Example.json).
+It has no model or third-party node dependencies: its enabled image lane
+copies the next claimed image to the output folder, while its bypassed text
+lane copies the next claimed prompt. Put your own graph between a loader
+and its saver to make it useful.
 
 [`FolderPack_Workflow_Example.json`](FolderPack_Workflow_Example.json) is a
 showcase canvas with six independent Folder Queue sections:

@@ -1,43 +1,50 @@
 # Releasing FolderPack
 
-Status: **not yet publicly released.** The repo is in publishable shape
-for manual git installs. Remaining work per channel:
+Forgejo (`agents/comfyui-folderpack`) is the working repo. Public releases
+are mirrored to GitHub under Logos Flux:
+<https://github.com/Logos-Flux/comfyui-folderpack>. The Registry identity
+is node id `folderpack`, publisher `logos-flux`; both are immutable once
+published, so do not change them casually.
 
 ## Already in place
 
 - Standalone node pack layout (root `__init__.py` + `WEB_DIRECTORY`).
-- `pyproject.toml` with `[project]` name/version and `[tool.comfy]`
-  `PublisherId` / `DisplayName` ("FolderPack"), `requires-comfyui`.
-- MIT `LICENSE`, README with install + wiring, no third-party dependencies
-  beyond ComfyUI core.
+- `pyproject.toml` with node id `folderpack`, semantic version,
+  `PublisherId = "logos-flux"`, `DisplayName = "FolderPack"`, icon,
+  GitHub repository URLs, and `requires-comfyui = ">=0.44.0"`.
+- MIT `LICENSE` held by Logos Flux, README with install + wiring, no
+  third-party dependencies beyond ComfyUI core.
+- Minimal and showcase example workflows in `example_workflows/`.
+- `.comfyignore` excluding `docs/` and `tests/` from the Registry archive.
+- GitHub Actions for tests and for publishing to the Comfy Registry
+  (`.github/workflows/`, the publish action needs the
+  `REGISTRY_ACCESS_TOKEN` secret on the GitHub repo).
 - Tests runnable without ComfyUI: `python3 -m pytest tests -q`.
 
-## Comfy Registry (registry.comfy.org, the Manager "node packs" channel)
+## Cutting a release
 
-1. **Public GitHub repo.** The Registry publishes from GitHub; this Forgejo
-   repo is private. Create a public GitHub mirror (or move canonical
-   hosting) and point `[project.urls] Repository` at it.
-2. **Claim the publisher id.** Sign in at registry.comfy.org and claim the
-   PublisherId used in `pyproject.toml` (currently `chris` — change it if
-   taken), then mint a Registry API/access token.
-3. **Publish a version.** Bump `version` in `pyproject.toml` per release
-   (published versions are immutable), then either run
-   `comfy node publish` (comfy-cli) with the token, or use the Comfy
-   Registry GitHub Action (`Comfy-Org/publish-node-action`) with the token
-   as a repo secret. Git-tag releases to match (`v0.1.0`, ...).
-4. **Icon and screenshots** (optional but expected): add `Icon` to
-   `[tool.comfy]` and screenshots in the README. An example workflow now
-   lives in `example_workflows/`; a minimal core-only example alongside
-   the heavy showcase would still help first-time users.
-5. Expect a security/governance pass: these nodes read a user-chosen
-   folder and write output + a `.folder-queue.json` ledger. That is the
-   feature; be ready to explain it in the listing.
+1. Land work on Forgejo `main` through the usual PR flow and run the tests.
+2. Bump `version` in `pyproject.toml` (semver; published versions are
+   immutable) and merge that bump.
+3. Push `main` and a matching `vX.Y.Z` tag to the GitHub remote, then cut
+   the GitHub release from the tag with brief notes.
+4. Publish to the Comfy Registry from the GitHub copy: the publish action
+   runs when `pyproject.toml` changes on `main` (or trigger it manually),
+   or run `comfy node publish` locally with the publisher API key. The key
+   lives in OpenBao at `secret/agents/claude-code/comfy-registry-logos-flux`
+   and as the GitHub repo secret `REGISTRY_ACCESS_TOKEN`. Never commit it.
+5. Verify the new version on registry.comfy.org and by installing it into
+   a clean ComfyUI custom_nodes folder.
 
-## ComfyUI-Manager legacy list (optional)
+## Remaining before the first Registry publish
 
-Submit the GitHub repo to `ltdrdata/ComfyUI-Manager`
-(`custom-node-list.json`) via PR. New installs increasingly use the
-Registry instead.
+- Claim publisher `logos-flux` while signed in at registry.comfy.org,
+  mint its API key, store it in OpenBao (path above) and as the GitHub
+  repo secret.
+- Optional screenshots in the README/listing.
+- Expect a security/governance pass: these nodes read a user-chosen folder
+  and write output + a `.folder-queue.json` ledger. That is the feature;
+  be ready to explain it in the listing.
 
 ## Never change
 

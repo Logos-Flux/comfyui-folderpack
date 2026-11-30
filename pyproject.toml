@@ -1,5 +1,5 @@
 [project]
-name = "comfyui-folderpack"
+name = "folderpack"
 version = "0.1.0"
 description = "FolderPack for ComfyUI: process every image or text prompt in a folder exactly once — resumable folder queue with image/text loaders and image, text and video savers."
 license = { file = "LICENSE" }
@@ -7,10 +7,13 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.urls]
-Repository = "https://git.voltagelabs.net/agents/comfyui-folderpack"
+Repository = "https://github.com/Logos-Flux/comfyui-folderpack"
+Documentation = "https://github.com/Logos-Flux/comfyui-folderpack#readme"
+"Bug Tracker" = "https://github.com/Logos-Flux/comfyui-folderpack/issues"
 
 [tool.comfy]
-PublisherId = "chris"
+PublisherId = "logos-flux"
 DisplayName = "FolderPack"
+Icon = "https://raw.githubusercontent.com/Logos-Flux/comfyui-folderpack/main/icon.svg"
 # Video saving uses comfy_api.latest Types; ProRes/MOV landed in ComfyUI 0.44.0.
 requires-comfyui = ">=0.44.0"

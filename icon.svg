@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title>FolderPack</title>
+  <desc>A folder feeding image, text, and video files through a resumable queue.</desc>
+  <rect width="512" height="512" rx="96" fill="#17202b"/>
+  <path d="M78 169c0-20 16-36 36-36h111l39 43h170c20 0 36 16 36 36v30H78z" fill="#f3b63f"/>
+  <path d="M60 220h392l-28 146c-4 19-20 32-39 32H99c-22 0-39-18-39-40V220z" fill="#ffd166"/>
+  <path d="M60 220h392l-8 42H60z" fill="#e89d25" opacity=".55"/>
+  <g fill="none" stroke="#17202b" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M142 326h82"/>
+    <path d="M230 326h82"/>
+    <path d="M318 326h52"/>
+    <path d="M209 307l19 19-19 19"/>
+    <path d="M297 307l19 19-19 19"/>
+  </g>
+  <g>
+    <rect x="112" y="284" width="52" height="52" rx="10" fill="#4cc9f0"/>
+    <path d="M124 326l17-18 12 11 8-7v14z" fill="#17202b"/>
+    <circle cx="145" cy="299" r="5" fill="#17202b"/>
+    <rect x="328" y="284" width="52" height="52" rx="10" fill="#ef476f"/>
+    <path d="M347 298l22 12-22 12z" fill="white"/>
+  </g>
+  <path d="M369 377l24 24 46-52" fill="none" stroke="#63e6be" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
