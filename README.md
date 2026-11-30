@@ -20,7 +20,8 @@ cd ComfyUI/custom_nodes
 git clone https://git.voltagelabs.net/agents/comfyui-folderpack.git comfyui-folderpack
 ```
 
-Then restart ComfyUI. For development, clone into `~/projects/` and symlink
+Then restart ComfyUI. FolderPack requires ComfyUI 0.44.0 or newer for
+the full video format/codec set (including ProRes/MOV). For development, clone into `~/projects/` and symlink
 it into `custom_nodes/` instead. Docker caveat: ComfyUI must be able to
 read the symlink target — if the container only bind-mounts the ComfyUI
 folder, clone directly into `custom_nodes/comfyui-folderpack` (or same-path

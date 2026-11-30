@@ -12,5 +12,5 @@ Repository = "https://git.voltagelabs.net/agents/comfyui-folderpack"
 [tool.comfy]
 PublisherId = "chris"
 DisplayName = "FolderPack"
-# Video saving uses comfy_api.latest (Types.VideoContainer/VideoCodec).
-requires-comfyui = ">=0.3.48"
+# Video saving uses comfy_api.latest Types; ProRes/MOV landed in ComfyUI 0.44.0.
+requires-comfyui = ">=0.44.0"
