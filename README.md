@@ -1,11 +1,13 @@
 # FolderPack for ComfyUI
 
-Process every image in a folder exactly once — no seed-as-index bookkeeping,
+Process every image or text prompt in a folder exactly once — no
+seed-as-index bookkeeping,
 no "which 100 did I already do?".
 
-A standalone ComfyUI node pack with five nodes:
+A standalone ComfyUI node pack with six nodes:
 
-- **Load Next From Folder (Queue)** — `FolderQueueLoadImage`
+- **Load Next Image From Folder (Queue)** — `FolderQueueLoadImage`
+- **Load Next Text Prompt From Folder (Queue)** — `FolderQueueLoadText`
 - **Save Image (Folder Queue)** — `FolderQueueSaveImage`
 - **Save Text (Folder Queue)** — `FolderQueueSaveText`
 - **Save Video (Folder Queue)** — `FolderQueueSaveVideo`
@@ -26,9 +28,12 @@ bind-mount the projects folder).
 
 ## How it works
 
-- **Load Next From Folder (Queue)** claims the next unprocessed file when the
-  prompt *executes*, not when it is queued. Queue 100 copies of the same
-  prompt; each run takes its own next file.
+- **Load Next Image From Folder (Queue)** and **Load Next Text Prompt From
+  Folder (Queue)** claim the next unprocessed file when the prompt
+  *executes*, not when it is queued. Queue 100 copies of the same prompt;
+  each run takes its own next file. The text loader reads prompt files
+  (`.txt,.md` by default; `extensions` is configurable) and outputs their
+  contents as a `STRING` for your text-encode / prompt nodes.
 - Progress lives in a per-folder ledger, `.folder-queue.json` (or, with
   `ledger_location: comfy_user_folder`, under `user/folder-queue/`). Files are
   tracked by relative path + size + mtime (to the second, so a copy through
@@ -52,8 +57,8 @@ bind-mount the projects folder).
 ## Wiring
 
 ```
-Load Next From Folder (Queue)          Save Image/Text/Video (Folder Queue)
-  image ──► ... your graph ... ──► images / text / video
+Load Next Image/Text Prompt (Queue)    Save Image/Text/Video (Folder Queue)
+  image / text ──► ... your graph ... ──► images / text / video
   filename_no_ext ─────────────────► filename
   claim_id ────────────────────────► claim_id
   ledger_path ─────────────────────► ledger_path
@@ -69,6 +74,8 @@ about this) and the loader will hand out the same file again next run.
 Add a **Folder Queue Status / Reset** node (it's an output node — run it
 alone): report progress, clear stale claims, or clear completed entries to
 reprocess a folder. Deleting `.folder-queue.json` also resets a folder.
+For a text prompt folder, set its `extensions` to match the text loader
+(e.g. `.txt,.md`); blank counts image files.
 
 ## Notes
 
