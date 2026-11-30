@@ -1,0 +1,16 @@
+[project]
+name = "comfyui-folderpack"
+version = "0.1.0"
+description = "FolderPack for ComfyUI: process every image in a folder exactly once — resumable folder queue with image, text and video savers."
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://git.voltagelabs.net/agents/comfyui-folderpack"
+
+[tool.comfy]
+PublisherId = "chris"
+DisplayName = "FolderPack"
+# Video saving uses comfy_api.latest (Types.VideoContainer/VideoCodec).
+requires-comfyui = ">=0.3.48"
