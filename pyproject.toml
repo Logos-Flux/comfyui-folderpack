@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-folderpack"
 version = "0.1.0"
-description = "FolderPack for ComfyUI: process every image in a folder exactly once — resumable folder queue with image, text and video savers."
+description = "FolderPack for ComfyUI: process every image or text prompt in a folder exactly once — resumable folder queue with image/text loaders and image, text and video savers."
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = []

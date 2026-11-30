@@ -1,7 +1,8 @@
-"""ComfyUI nodes: process every image in a folder exactly once, resuming
-where you left off, without seed/index bookkeeping.
+"""ComfyUI nodes: process every image or text prompt in a folder exactly
+once, resuming where you left off, without seed/index bookkeeping.
 
-- FolderQueueLoadImage: claims the next unprocessed file at execution time.
+- FolderQueueLoadImage: claims the next unprocessed image at execution time.
+- FolderQueueLoadText: claims the next unprocessed text prompt file.
 - FolderQueueSaveImage / SaveText / SaveVideo: save like the core nodes,
   then mark the claim done. A run that fails before a save node leaves
   the file unprocessed.
@@ -17,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 
 import numpy as np
 import torch
@@ -28,7 +30,8 @@ from comfy.model_management import InterruptProcessingException
 from comfy_api.latest import Types
 
 from .ledger import (
-    LEDGER_FILENAME, claim_next, complete_claim, reset, status,
+    DEFAULT_EXTENSIONS, LEDGER_FILENAME, claim_next, complete_claim, reset,
+    status,
 )
 
 _SORT_OPTIONS = [
@@ -68,6 +71,55 @@ def _ledger_path(folder_abs: str, location: str) -> str:
             folder_paths.get_user_directory(), "folder-queue",
             f"{leaf}-{digest}.json")
     return os.path.join(folder_abs, LEDGER_FILENAME)
+
+
+def _parse_extensions(value, default=DEFAULT_EXTENSIONS) -> tuple:
+    """Normalize a user extension list like ".txt, md; json" to a tuple."""
+    if value is None or not str(value).strip():
+        return tuple(default)
+    extensions = []
+    for token in re.split(r"[,\s;]+", str(value).strip()):
+        if not token:
+            continue
+        ext = token.lower() if token.startswith(".") else f".{token.lower()}"
+        if not re.fullmatch(r"\.[a-z0-9]+", ext):
+            raise ValueError(
+                f"Unsupported file extension {token!r}; use values like "
+                f"'.txt,.md'.")
+        if ext not in extensions:
+            extensions.append(ext)
+    if not extensions:
+        raise ValueError("At least one file extension is required.")
+    return tuple(extensions)
+
+
+def _claim_next_or_stop(folder, ledger_location, prompt,
+                        include_subfolders, sort, on_exhausted,
+                        claim_timeout_minutes=240,
+                        extensions=DEFAULT_EXTENSIONS):
+    """Resolve a folder, claim its next pending file, and handle exhaustion."""
+    folder_abs = _resolve_folder(folder)
+    if not os.path.isdir(folder_abs):
+        raise FileNotFoundError(f"Folder '{folder_abs}' cannot be found.")
+    ledger_path = _ledger_path(folder_abs, ledger_location)
+
+    claim = claim_next(
+        folder_abs, ledger_path, _prompt_token(prompt),
+        include_subfolders=include_subfolders, extensions=extensions,
+        sort=sort, claim_timeout_sec=claim_timeout_minutes * 60)
+
+    if claim is None:
+        st = status(folder_abs, ledger_path,
+                    include_subfolders=include_subfolders,
+                    extensions=extensions, sort=sort)
+        msg = (f"Folder queue exhausted: {len(st['completed'])}/"
+               f"{st['total']} processed in '{folder_abs}'. "
+               f"Ledger: {ledger_path}")
+        print(f"[FolderQueue] {msg}")
+        if on_exhausted == "stop_prompt":
+            raise InterruptProcessingException()
+        raise RuntimeError(msg)
+    return claim, ledger_path
 
 
 def _output_prefix(filename_prefix: str, filename) -> str:
@@ -146,8 +198,9 @@ class FolderQueueLoadImage:
     FUNCTION = "load_next"
     CATEGORY = "FolderQueue"
     DESCRIPTION = ("Loads the next not-yet-processed image from a folder. "
-                   "Pair with Folder Queue Save Image, which marks it done.")
-    SEARCH_ALIASES = ["folder queue", "load next", "batch folder resume"]
+                   "Pair with a Folder Queue save node, which marks it done.")
+    SEARCH_ALIASES = ["folder queue image loader", "load next image",
+                      "batch folder resume"]
 
     @classmethod
     def IS_CHANGED(cls, **kwargs):
@@ -156,26 +209,9 @@ class FolderQueueLoadImage:
     def load_next(self, folder, sort, include_subfolders, ledger_location,
                   on_exhausted, width=0, height=0, keep_aspect_ratio="none",
                   claim_timeout_minutes=240, prompt=None):
-        folder_abs = _resolve_folder(folder)
-        if not os.path.isdir(folder_abs):
-            raise FileNotFoundError(f"Folder '{folder_abs}' cannot be found.")
-        ledger_path = _ledger_path(folder_abs, ledger_location)
-
-        claim = claim_next(
-            folder_abs, ledger_path, _prompt_token(prompt),
-            include_subfolders=include_subfolders, sort=sort,
-            claim_timeout_sec=claim_timeout_minutes * 60)
-
-        if claim is None:
-            st = status(folder_abs, ledger_path,
-                        include_subfolders=include_subfolders, sort=sort)
-            msg = (f"Folder queue exhausted: {len(st['completed'])}/"
-                   f"{st['total']} processed in '{folder_abs}'. "
-                   f"Ledger: {ledger_path}")
-            print(f"[FolderQueue] {msg}")
-            if on_exhausted == "stop_prompt":
-                raise InterruptProcessingException()
-            raise RuntimeError(msg)
+        claim, ledger_path = _claim_next_or_stop(
+            folder, ledger_location, prompt, include_subfolders, sort,
+            on_exhausted, claim_timeout_minutes)
 
         entry = claim.entry
         img = ImageOps.exif_transpose(Image.open(entry.abspath))
@@ -194,6 +230,65 @@ class FolderQueueLoadImage:
                        f"({claim.remaining_after} left after this)")
         print(f"[FolderQueue] {status_text}")
         result = (image, mask, entry.filename, entry.stem, entry.abspath,
+                  claim.claim_id, ledger_path, status_text,
+                  claim.index + 1, claim.total, claim.remaining_after)
+        return {"ui": {"text": [status_text]}, "result": result}
+
+
+class FolderQueueLoadText:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "folder": ("STRING", {"default": "input/prompts",
+                    "tooltip": "Folder of text prompt files, relative to the ComfyUI folder or absolute."}),
+                "sort": (_SORT_OPTIONS,),
+                "include_subfolders": ("BOOLEAN", {"default": False}),
+                "ledger_location": (_LEDGER_LOCATIONS,),
+                "on_exhausted": (["stop_prompt", "error"],),
+            },
+            "optional": {
+                "extensions": ("STRING", {"default": ".txt,.md",
+                    "tooltip": "Comma-separated prompt file extensions, e.g. .txt,.md,.json."}),
+                "claim_timeout_minutes": ("INT", {"default": 240, "min": 1, "step": 1}),
+            },
+            "hidden": {"prompt": "PROMPT"},
+        }
+
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING", "STRING",
+                    "STRING", "STRING", "INT", "INT", "INT")
+    RETURN_NAMES = ("text", "filename", "filename_no_ext", "file_path",
+                    "claim_id", "ledger_path", "status", "index", "total",
+                    "remaining_after")
+    FUNCTION = "load_next"
+    CATEGORY = "FolderQueue"
+    DESCRIPTION = ("Loads the text from the next not-yet-processed prompt "
+                   "file in a folder. Pair with a Folder Queue save node, "
+                   "which marks the prompt done after a successful run.")
+    SEARCH_ALIASES = ["folder queue text loader", "load next prompt",
+                      "text prompt queue", "batch prompts resume"]
+
+    @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        return float("NaN")  # a claim must never come from the cache
+
+    def load_next(self, folder, sort, include_subfolders, ledger_location,
+                  on_exhausted, extensions=".txt,.md",
+                  claim_timeout_minutes=240, prompt=None):
+        claim, ledger_path = _claim_next_or_stop(
+            folder, ledger_location, prompt, include_subfolders, sort,
+            on_exhausted, claim_timeout_minutes,
+            extensions=_parse_extensions(extensions, (".txt", ".md")))
+
+        entry = claim.entry
+        with open(entry.abspath, "r", encoding="utf-8-sig",
+                  errors="replace") as f:
+            text = f.read()
+
+        status_text = (f"{claim.index + 1}/{claim.total} {entry.relpath} "
+                       f"({claim.remaining_after} left after this)")
+        print(f"[FolderQueue] {status_text}")
+        result = (text, entry.filename, entry.stem, entry.abspath,
                   claim.claim_id, ledger_path, status_text,
                   claim.index + 1, claim.total, claim.remaining_after)
         return {"ui": {"text": [status_text]}, "result": result}
@@ -419,6 +514,10 @@ class FolderQueueStatus:
                 "action": (["status_only", "clear_claims",
                             "clear_completed", "clear_all"],),
             },
+            "optional": {
+                "extensions": ("STRING", {"default": "",
+                    "tooltip": "Blank counts image files. For a text prompt folder, match the loader, e.g. .txt,.md."}),
+            },
         }
 
     RETURN_TYPES = ("STRING",)
@@ -433,7 +532,8 @@ class FolderQueueStatus:
     def IS_CHANGED(cls, **kwargs):
         return float("NaN")
 
-    def report(self, folder, sort, include_subfolders, ledger_location, action):
+    def report(self, folder, sort, include_subfolders, ledger_location,
+               action, extensions=""):
         folder_abs = _resolve_folder(folder)
         if not os.path.isdir(folder_abs):
             raise FileNotFoundError(f"Folder '{folder_abs}' cannot be found.")
@@ -449,7 +549,8 @@ class FolderQueueStatus:
                      f"{removed['claims']} claims.\n")
 
         st = status(folder_abs, ledger_path,
-                    include_subfolders=include_subfolders, sort=sort)
+                    include_subfolders=include_subfolders,
+                    extensions=_parse_extensions(extensions), sort=sort)
         report = (
             f"{notes}Folder: {folder_abs}\nLedger: {ledger_path}\n"
             f"Processed {len(st['completed'])}/{st['total']}, "
@@ -462,6 +563,7 @@ class FolderQueueStatus:
 
 NODE_CLASS_MAPPINGS = {
     "FolderQueueLoadImage": FolderQueueLoadImage,
+    "FolderQueueLoadText": FolderQueueLoadText,
     "FolderQueueSaveImage": FolderQueueSaveImage,
     "FolderQueueSaveText": FolderQueueSaveText,
     "FolderQueueSaveVideo": FolderQueueSaveVideo,
@@ -469,7 +571,8 @@ NODE_CLASS_MAPPINGS = {
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "FolderQueueLoadImage": "Load Next From Folder (Queue)",
+    "FolderQueueLoadImage": "Load Next Image From Folder (Queue)",
+    "FolderQueueLoadText": "Load Next Text Prompt From Folder (Queue)",
     "FolderQueueSaveImage": "Save Image (Folder Queue)",
     "FolderQueueSaveText": "Save Text (Folder Queue)",
     "FolderQueueSaveVideo": "Save Video (Folder Queue)",

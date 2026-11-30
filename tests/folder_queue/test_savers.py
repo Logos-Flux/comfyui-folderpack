@@ -189,6 +189,62 @@ def test_save_video_writes_and_completes(tmp_path):
     assert "marked done: a1.png" in out["result"][2]
 
 
+def test_parse_extensions_normalizes_and_rejects():
+    assert nodes._parse_extensions(".txt, md;JSON txt") == (
+        ".txt", ".md", ".json")
+    assert nodes._parse_extensions("", (".txt", ".md")) == (".txt", ".md")
+    try:
+        nodes._parse_extensions("../txt")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("path-like extension must be rejected")
+
+
+def test_text_loader_progression_and_failed_run_retry(tmp_path):
+    folder = str(tmp_path / "prompts")
+    os.makedirs(folder)
+    files = {"p10.txt": "ten", "p2.txt": "two", "p1.md": "one",
+             "ignored.png": "not a prompt"}
+    for name, text in files.items():
+        with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+            f.write(text)
+    loader = nodes.FolderQueueLoadText()
+
+    def load(prompt_obj):
+        return loader.load_next(
+            folder, "name_natural", False, "in_folder", "stop_prompt",
+            extensions=".txt,.md", prompt=prompt_obj)["result"]
+
+    first = load({})
+    assert first[0] == "one" and first[1] == "p1.md"
+    assert first[6].startswith("1/3 ")
+
+    retry = load({})  # previous run never saved, orphan claim released
+    assert retry[0] == "one" and retry[1] == "p1.md"
+
+    assert ledger.complete_claim(retry[5], retry[4], output="out.png")
+    second = load({})
+    assert second[0] == "two" and second[1] == "p2.txt"
+    assert second[7:] == (2, 3, 1)
+
+    report = nodes.FolderQueueStatus().report(
+        folder, "name_natural", False, "in_folder", "status_only",
+        extensions=".txt,.md")["result"][0]
+    # p2 is the live claim from `second`, so the next unclaimed file is p10.
+    assert "Processed 1/3" in report and "Next: p10.txt" in report
+
+
+def test_loader_display_names():
+    display = nodes.NODE_DISPLAY_NAME_MAPPINGS
+    assert display["FolderQueueLoadImage"] == \
+        "Load Next Image From Folder (Queue)"
+    assert display["FolderQueueLoadText"] == \
+        "Load Next Text Prompt From Folder (Queue)"
+    assert nodes.NODE_CLASS_MAPPINGS["FolderQueueLoadText"] is \
+        nodes.FolderQueueLoadText
+
+
 def test_save_video_auto_format_follows_codec(tmp_path):
     _OUT["dir"] = str(tmp_path / "out")
     video = _FakeVideo()
