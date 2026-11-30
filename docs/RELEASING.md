@@ -25,9 +25,10 @@ for manual git installs. Remaining work per channel:
    `comfy node publish` (comfy-cli) with the token, or use the Comfy
    Registry GitHub Action (`Comfy-Org/publish-node-action`) with the token
    as a repo secret. Git-tag releases to match (`v0.1.0`, ...).
-4. **Icon, screenshots, example workflows** (optional but expected):
-   add `Icon` to `[tool.comfy]`, screenshots in the README, and an
-   `example_workflows/` folder with a minimal working workflow.
+4. **Icon and screenshots** (optional but expected): add `Icon` to
+   `[tool.comfy]` and screenshots in the README. An example workflow now
+   lives in `example_workflows/`; a minimal core-only example alongside
+   the heavy showcase would still help first-time users.
 5. Expect a security/governance pass: these nodes read a user-chosen
    folder and write output + a `.folder-queue.json` ledger. That is the
    feature; be ready to explain it in the listing.

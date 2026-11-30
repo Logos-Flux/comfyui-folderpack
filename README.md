@@ -69,6 +69,12 @@ Both `claim_id` **and** `ledger_path` must be wired — with only one, the
 save still happens but the file is not marked done (the save status warns
 about this) and the loader will hand out the same file again next run.
 
+## Example workflow
+
+[`example_workflows/`](example_workflows/README.md) contains a six-section
+showcase (image/text inputs to image, text, and video outputs), including
+the extra packs and models those processing subgraphs need.
+
 ## Reprocessing / status
 
 Add a **Folder Queue Status / Reset** node (it's an output node — run it
