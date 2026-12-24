@@ -15,6 +15,9 @@ A standalone ComfyUI node pack with six nodes:
 - **Save Video (Folder Queue)** — `FolderQueueSaveVideo`
 - **Folder Queue Status / Reset** — `FolderQueueStatus`
 
+Write-up with a sample batch:
+[FolderPack: Process a Folder Exactly Once](https://voltagelabs.net/studio/folderpack/).
+
 ## Install
 
 ```
